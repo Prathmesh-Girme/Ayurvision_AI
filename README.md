@@ -12,6 +12,7 @@ A web app that **identifies a medicinal plant from a leaf photo** and answers qu
 - **RAG assistant:** sentence-transformer embeddings + ChromaDB over Ayurvedic reference books, answered by a local LLM
 - **13 languages** including Hindi, Marathi, Tamil and Telugu
 - **Safety layer** with a medical disclaimer, plus explainability notes and a downloadable **PDF monograph**
+- **MCP server** that exposes the knowledge base as tools for MCP clients (see below)
 - Runs fully on your own machine; no paid API needed
 
 ## How it works
@@ -97,8 +98,40 @@ models/classifier.py   ConvNeXt + ViT cascade
 rag/                knowledge base, ingestion, retriever, vector DB, LLM prompts
 services/           Ollama client and PDF report generator
 static/, templates/ Front end
-tests/              Pipeline tests
+mcp_server.py       MCP server (plant and symptom lookup tools)
+tests/              Pipeline and MCP server tests
+.github/workflows/  GitHub Actions CI (runs the MCP tests)
 ```
+
+## MCP server
+
+`mcp_server.py` exposes the knowledge base through the **Model Context Protocol**, so MCP clients (Claude Desktop, IDE agents, custom agents) can query it without the web app.
+
+| Tool | What it does |
+|---|---|
+| `list_plants` | Lists plants that have profiles |
+| `get_plant_profile` | Rasa, guna, virya, vipaka, doshas, uses and formulations; unknown plants return `found: false` instead of a guess |
+| `find_plants_for_symptom` | Ranked plants for a symptom query such as "skin rash" |
+
+```bash
+pip install "mcp>=1.2,<2"
+python mcp_server.py
+```
+
+Claude Desktop config (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "ayurvision": {
+      "command": "python",
+      "args": ["F:/Resume projects/Ayurvision_AI-main/mcp_server.py"]
+    }
+  }
+}
+```
+
+Tests start the server over stdio and call each tool like a real client: `python -m pytest tests/test_mcp_server.py`. GitHub Actions runs them on every push.
 
 ## Limitations
 
