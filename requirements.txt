@@ -1,0 +1,13 @@
+flask
+numpy
+opencv-python
+pillow
+torch
+torchvision
+timm
+sentence-transformers
+chromadb
+pypdf
+reportlab
+requests
+google-genai

@@ -1,0 +1,14 @@
+{
+  "num_classes": 30,
+  "train_images": 1284,
+  "val_images": 275,
+  "test_images": 276,
+  "convnext_tiny": {
+    "test_accuracy": 1.0,
+    "macro_f1": 1.0
+  },
+  "vit_base": {
+    "test_accuracy": 1.0,
+    "macro_f1": 1.0
+  }
+}

@@ -1,0 +1,21 @@
+{
+    "bamboo": {
+        "scientific_name": "Bambusa arundinacea",
+        "sanskrit_name": "Vamsha / Twakksheeri",
+        "common_name": "Bamboo / Vamsha",
+        "symptoms": ["cough", "fever", "skin", "wound", "blood purifier", "bleeding", "respiratory", "bone"],
+        "rasa": "Madhura (Sweet), Kashaya (Astringent)",
+        "guna": "Laghu (Light), Ruksha (Dry)",
+        "virya": "Sheeta (Cooling)",
+        "vipaka": "Madhura (Sweet)",
+        "dosha_effect": "Pacifies Pitta and Kapha doshas.",
+        "therapeutic_uses": [
+            "Vamshalochan (Tabasheer) - Blood purification and detoxification",
+            "Kaphahara & Pittahara (Relief in respiratory congestion and seasonal fever)",
+            "Vranaropana (Wound recovery and skin tissue repair)",
+            "Asthi-Samdhanakara (Bone strength and metabolic support)"
+        ],
+        "important_formulations": ["Sitopaladi Churna", "Vamsharochana", "Talisadi Churna"],
+        "parts_used": "Banslochan (Siliceous secretion), Leaves, Sprouts"
+    }
+}

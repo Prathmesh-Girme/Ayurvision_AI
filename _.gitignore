@@ -1,0 +1,25 @@
+# Secrets
+.env
+.streamlit/secrets.toml
+
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Trained weights (too large for GitHub; see README)
+trained_models/
+*.pth
+
+# Runtime data: uploads, reports, databases, vector index
+data/
+KnowledgeBase/chroma_db/
+*.db
+
+# Reference books (add your own copies; check their licences)
+KnowledgeBase/*.pdf
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AyurVision AI - Indian Medicinal Leaf Identification & Multilingual RAG Assistant</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- html2canvas for card export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-container">
+                <i class="fa-solid fa-leaf logo-icon"></i>
+                <div>
+                    <h1>AyurVision <span class="accent-text">AI</span></h1>
+                    <p class="tagline">Indian Medicinal Plant Identification & Multilingual Knowledge Assistant</p>
+                </div>
+            </div>
+            <div class="badge-status">
+                <i class="fa-solid fa-shield-halved"></i> Two-Way Multimodal RAG Active
+            </div>
+        </header>
+
+        <!-- Main Layout Grid -->
+        <main class="main-grid">
+            <!-- Left Column: Upload & Vision Pipeline -->
+            <section class="panel upload-section">
+                <h2><i class="fa-solid fa-camera"></i> Leaf Image Inspection</h2>
+                <div class="drop-zone" id="dropZone">
+                    <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                    <p>Drag & Drop your leaf image here or <span class="browse-btn">Browse File</span></p>
+                    <span class="file-hint">Supports JPG, PNG, WEBP (Leaf images only)</span>
+                    <input type="file" id="fileInput" accept="image/*" hidden>
+                </div>
+
+                <!-- Validation Status Alert -->
+                <div id="validationAlert" class="alert-box hidden"></div>
+
+                <!-- Vision Pipeline Visualizer -->
+                <div id="pipelinePreview" class="pipeline-container hidden">
+                    <h3><i class="fa-solid fa-microscope"></i> Vision Processing Pipeline</h3>
+                    <div class="image-grid">
+                        <div class="img-card">
+                            <span class="img-label" id="labelOriginal">Original Image</span>
+                            <img id="imgOriginal" src="" alt="Original Upload">
+                        </div>
+                        <div class="img-card">
+                            <span class="img-label" id="labelSegmented">10-20% Natural BG Crop</span>
+                            <img id="imgSegmented" src="" alt="Segmented Leaf">
+                        </div>
+                        <div class="img-card">
+                            <span class="img-label" id="labelHeatmap">Feature Saliency Map</span>
+                            <img id="imgHeatmap" src="" alt="Attention Heatmap">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column: Prediction Results & Actions -->
+            <section class="panel results-section">
+                <h2><i class="fa-solid fa-vial"></i> Botanical Identification Card</h2>
+                <div id="resultsCard" class="card-container hidden">
+                    <!-- Target for html2canvas Export -->
+                    <div id="exportableCard" class="prediction-card">
+                        <div class="card-header">
+                            <div>
+                                <span class="species-title" id="predictedClass">Azadirachta indica</span>
+                                <div style="display: flex; gap: 8px; margin-top: 6px; align-items: center; flex-wrap: wrap;">
+                                    <div class="verification-badge" id="verificationStatus">Verified Species</div>
+                                    <span id="modelUsedBadge" class="mode-badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); padding: 3px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: 600;">
+                                        <i class="fa-solid fa-microchip"></i> Model: Vision Transformer (ViT)
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="confidence-badge" id="confidenceScore">98.5%</div>
+                        </div>
+
+                        <div class="card-body">
+                            <!-- Top-5 Predictions Breakdown -->
+                            <div class="top5-box">
+                                <h4><i class="fa-solid fa-chart-bar"></i> Candidate Probability Ranking (Top-5)</h4>
+                                <div id="top5List" class="top5-list"></div>
+                            </div>
+
+                            <!-- Botanical Features Explanation -->
+                            <div class="botanical-box">
+                                <h4><i class="fa-solid fa-seedling"></i> Key Diagnostic Characteristics</h4>
+                                <ul id="botanicalTraits" class="traits-list"></ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PDF Monograph & Image Export Controls -->
+                    <div class="action-buttons-group">
+                        <button id="btnExportPDF" class="btn btn-primary">
+                            <i class="fa-solid fa-file-pdf"></i> Download PDF Monograph
+                        </button>
+                        <button id="btnSaveImage" class="btn btn-secondary">
+                            <i class="fa-solid fa-image"></i> Save Prediction Card Image
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Empty State Placeholder -->
+                <div id="emptyState" class="empty-state">
+                    <i class="fa-solid fa-spa empty-icon"></i>
+                    <p>Upload a leaf image for ViT classification OR ask any health/symptom query directly in the Chatbot below (e.g. <i>"I have a cough"</i>).</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- Multilingual RAG Chatbot Section (Two-Way Mode) -->
+        <section class="panel chat-section">
+            <div class="chat-header">
+                <div>
+                    <h2><i class="fa-solid fa-comments"></i> Ayurvedic Multilingual RAG Assistant</h2>
+                    <span id="chatModeBadge" class="mode-badge">
+                        <i class="fa-solid fa-stethoscope"></i> Mode: Direct Health / Symptom Query
+                    </span>
+                </div>
+
+                <div class="language-picker">
+                    <label for="langSelect"><i class="fa-solid fa-language"></i> Language:</label>
+                    <select id="langSelect">
+                        {% for code, name in languages.items() %}
+                        <option value="{{ code }}">{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="chat-box" id="chatBox">
+                <div class="chat-message bot-message">
+                    <div class="msg-avatar"><i class="fa-solid fa-robot"></i></div>
+                    <div class="msg-content">
+                        <strong>Namaste! 🙏 Welcome to AyurVision AI Two-Way Assistant.</strong>
+                        <br><br>
+                        You can communicate in two ways:
+                        <br>1️⃣ <strong>Direct Symptom Query:</strong> Ask health queries directly (e.g., <i>"I have a cough"</i> or <i>"What plant helps with fever?"</i>).
+                        <br>2️⃣ <strong>Leaf Image Mode:</strong> Upload a leaf image above to identify the plant species and ask specific questions about it.
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-container">
+                <input type="text" id="chatInput" placeholder="Ask a symptom query or plant question in your selected language...">
+                <button id="btnVoiceInput" class="btn btn-voice" title="Speak to Type (Voice Input)">
+                    <i class="fa-solid fa-microphone"></i>
+                </button>
+                <button id="btnSendChat" class="btn btn-send">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>AyurVision AI • Grounded RAG over Ayurvedic Pharmacopoeia of India (API) & WHO Monographs</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
